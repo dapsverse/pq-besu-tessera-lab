@@ -1,0 +1,12 @@
+{
+  "name": "pq-besu-tessera-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lab: PQC primitives, Besu QBFT + Tessera private tx, hybrid PQ-TLS on Tessera P2P links",
+  "dependencies": {
+    "web3": "1.10.4",
+    "solc": "0.8.19",
+    "rlp": "2.2.7",
+    "secp256k1": "4.0.5"
+  }
+}
