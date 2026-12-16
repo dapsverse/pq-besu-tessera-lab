@@ -77,3 +77,16 @@ The demo uses the well-known Besu docs test key (`8f2a...be63`); it holds no val
 ## Provenance
 
 Built and debugged in one session; the findings above come from logs of that run (see `logs/` after running locally). If something here is wrong on your setup, please open an issue.
+
+## Learning log (how this was figured out)
+
+This repo is deliberately imperfect: it records the path, including dead ends.
+
+1. **PQ primitives first.** Proved ML-KEM-768, ML-DSA-65 and hybrid TLS 1.3 with plain OpenSSL 3.5 before touching any blockchain code.
+2. **Besu 26.12 was a dead end.** It needs Java 25 and has no privacy support at all; dropped to Besu 24.12.2.
+3. **Private tx failed with "Error communicating with enclave".** A logging proxy in front of Tessera showed Besu's real requests. Hypothesis 1 (Orion content type) was wrong; the real cause was HTTP 201 vs 200.
+4. **Then three more mismatches**, each found by reading Besu's DEBUG log and probing Tessera directly: 32-byte vs 64-byte payload key, `POST /receive` 404, missing `senderKey` / `privacyGroupId`.
+5. **PQ-TLS, attempt 1 failed.** JVM proxy flags did nothing (empty gateway log), so no PQ traffic had actually been proven. Attempt 2 (advertise gateway address) worked: 80/80 connections hybrid.
+6. **Archives corrupted by resumed downloads** cost an hour; `get-tools.sh` now re-downloads cleanly.
+
+Lesson: log first, claim later. Every "it works" above was checked against a log line.
